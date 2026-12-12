@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pizza Prime — Gravatá · Cardápio e pedidos</title>
+<meta name="description" content="Cardápio da Pizza Prime, em Gravatá-PE. Monte seu pedido e envie direto pelo WhatsApp. Delivery e retirada de terça a domingo.">
+<link rel="icon" href="logo.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Figtree:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root { --preto:#0f0e0d; --carvao:#1a1816; --creme:#f5eedb; --papel:#fbf7ea; --verde:#2f7a4a; --verde2:#235c37; --verm:#a3261f; --ouro:#e0b04a; --texto:#2a1d17; --linha:#d9cfb4; --zap:#25d366; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html { scroll-behavior:smooth; scroll-padding-top:112px; }
+  body { font-family:'Figtree',system-ui,sans-serif; background:var(--creme); color:var(--texto); line-height:1.45; padding-bottom:6.5rem; }
+  h1,h2,h3 { font-family:'Fraunces',Georgia,serif; font-weight:800; line-height:1.05; }
+  .tri { display:flex; height:6px; } .tri i { flex:1; } .tri i:nth-child(1){background:var(--verde)} .tri i:nth-child(2){background:#f1ead3} .tri i:nth-child(3){background:var(--verm)}
+
+  /* topo */
+  .hero { position:relative; background:var(--preto); color:#fff; overflow:hidden; }
+  .hero .foto { position:absolute; inset:0; background:url(hero.jpg) center 40%/cover; opacity:.42; }
+  .hero .foto::after { content:""; position:absolute; inset:0; background:linear-gradient(90deg,rgba(15,14,13,.92) 0%,rgba(15,14,13,.55) 60%,rgba(15,14,13,.25) 100%); }
+  .hero .in { position:relative; max-width:1080px; margin:0 auto; padding:2rem 1.2rem 2.6rem; display:grid; gap:1.4rem; }
+  .marca { display:flex; align-items:center; gap:.8rem; }
+  .marca img { width:64px; height:64px; border-radius:14px; border:2px solid rgba(255,255,255,.25); }
+  .marca span { font-weight:700; font-size:.9rem; letter-spacing:.02em; opacity:.9; }
+  .hero h1 { font-size:clamp(2.6rem,9vw,5.2rem); max-width:12ch; letter-spacing:-.01em; }
+  .hero p.sub { max-width:34ch; font-size:1.05rem; opacity:.9; }
+  .acoes { display:flex; flex-wrap:wrap; gap:.7rem; align-items:center; }
+  .btn { border:0; border-radius:999px; padding:.85rem 1.5rem; font:800 1rem 'Figtree',sans-serif; cursor:pointer; background:var(--ouro); color:#241608; text-decoration:none; display:inline-block; text-align:center; }
+  .btn.sec { background:transparent; color:#fff; border:2px solid rgba(255,255,255,.55); }
+  .btn.zap { background:var(--zap); color:#fff; width:100%; margin-top:.4rem; }
+  .btn:disabled { background:#bbb; color:#fff; cursor:not-allowed; }
+  #status { display:inline-flex; align-items:center; gap:.45rem; font-weight:700; font-size:.88rem; background:rgba(255,255,255,.12); border-radius:999px; padding:.4rem .9rem; }
+  #status i { width:.6rem; height:.6rem; border-radius:50%; background:#ff6b6b; }
+  #status.aberto i { background:#3ddc84; }
+
+  /* promoções */
+  .promos { max-width:1080px; margin:-1.4rem auto 0; padding:0 1rem; display:grid; gap:.7rem; position:relative; z-index:2; }
+  .promo { background:var(--papel); border-radius:16px; padding:.9rem 1.1rem; box-shadow:0 8px 24px -10px rgba(0,0,0,.45); border-left:6px solid var(--verde); display:flex; flex-direction:column; gap:.1rem; }
+  .promo:nth-child(2) { border-left-color:var(--verm); }
+  .promo b { font-family:'Fraunces',serif; font-size:1.2rem; }
+  .promo span { font-size:.9rem; opacity:.85; }
+
+  /* barra de navegação */
+  .barra-nav { position:sticky; top:0; z-index:15; background:var(--preto); color:#fff; box-shadow:0 4px 14px rgba(0,0,0,.35); }
+  .barra-nav .in { max-width:1080px; margin:0 auto; padding:.55rem .8rem; display:flex; align-items:center; gap:.6rem; }
+  nav { display:flex; gap:.4rem; overflow-x:auto; scrollbar-width:none; flex:1; }
+  nav::-webkit-scrollbar { display:none; }
+  nav a { flex:none; color:#fff; text-decoration:none; font-weight:700; font-size:.85rem; padding:.45rem .9rem; border-radius:999px; background:rgba(255,255,255,.1); }
+  nav a.on { background:var(--ouro); color:#241608; }
+  .tam { flex:none; display:flex; background:rgba(255,255,255,.12); border-radius:999px; padding:3px; }
+  .tam button { border:0; background:none; color:#fff; font:800 .82rem 'Figtree',sans-serif; padding:.4rem .85rem; border-radius:999px; cursor:pointer; }
+  .tam button.on { background:var(--verde); }
+
+  /* cardápio */
+  main { max-width:1080px; margin:0 auto; padding:0 1rem; }
+  .busca { margin:1.6rem 0 .4rem; }
+  .busca input { width:100%; padding:.85rem 1.1rem; border:2px solid var(--linha); border-radius:12px; font:inherit; background:var(--papel); color:var(--texto); }
+  .busca input:focus { outline:none; border-color:var(--verde); }
+  section { margin-top:2.2rem; }
+  section h2 { font-size:2.1rem; display:flex; align-items:baseline; gap:.7rem; flex-wrap:wrap; }
+  section h2 small { font:600 .9rem 'Figtree',sans-serif; opacity:.7; }
+  .lista { margin-top:.6rem; background:var(--papel); border-radius:16px; padding:.2rem 1.1rem; box-shadow:0 1px 0 var(--linha); }
+  .lista .linha { padding:.85rem 0; border-bottom:1px solid var(--linha); display:grid; grid-template-columns:1fr auto; gap:.2rem .9rem; align-items:start; }
+  .lista .linha:last-child { border-bottom:0; }
+  .linha h3 { font-size:1.18rem; }
+  .linha p { grid-column:1; font-size:.86rem; opacity:.78; max-width:56ch; }
+  .linha .dir { grid-column:2; grid-row:1 / span 2; display:flex; flex-direction:column; align-items:flex-end; gap:.45rem; }
+  .preco { font:800 1.1rem 'Fraunces',serif; color:var(--verde2); white-space:nowrap; }
+  .preco s { display:block; font:500 .72rem 'Figtree',sans-serif; color:var(--texto); opacity:.55; text-align:right; }
+  .add { border:0; border-radius:999px; background:var(--verde); color:#fff; font:800 .85rem 'Figtree',sans-serif; padding:.5rem 1rem; cursor:pointer; }
+  .qtd { display:none; align-items:center; gap:.5rem; }
+  .qtd.on { display:flex; }
+  .qtd button { width:34px; height:34px; border-radius:50%; border:0; font-size:1.25rem; font-weight:800; cursor:pointer; background:var(--verde); color:#fff; }
+  .qtd button.menos { background:#e6ddc3; color:var(--texto); }
+  .qtd b { min-width:1.2rem; text-align:center; }
+  .qtd.on + .add, .add.off { display:none; }
+  .mmbtn { border:1.5px solid var(--verm); background:none; color:var(--verm); font:700 .75rem 'Figtree',sans-serif; padding:.28rem .7rem; border-radius:999px; cursor:pointer; }
+  .mmbtn.on { background:var(--verm); color:#fff; }
+  #semResultado { display:none; text-align:center; padding:2rem 1rem; font-weight:700; }
+
+  .galeria { display:grid; grid-template-columns:1fr 1fr; gap:.6rem; margin-top:.8rem; }
+  .galeria img { width:100%; aspect-ratio:1; object-fit:cover; border-radius:14px; }
+  .info { margin-top:.8rem; background:var(--papel); border-radius:16px; padding:1rem 1.1rem; display:grid; gap:.5rem; font-weight:600; }
+  .info div { display:flex; justify-content:space-between; gap:1rem; border-bottom:1px solid var(--linha); padding-bottom:.5rem; }
+  .info div:last-child { border:0; padding:0; }
+
+  footer { margin-top:3rem; background:var(--preto); color:#e8dfc6; text-align:center; padding:2rem 1rem 1.2rem; font-weight:600; }
+  footer a { color:var(--ouro); }
+  footer small { display:block; opacity:.7; margin-top:.5rem; }
+  .credito-dev{display:flex;justify-content:center;padding:14px 0 0;--griffo-tinta:#e9c58a;--griffo-destaque:#e9c58a}
+  .credito-dev a{display:inline-flex;align-items:center;gap:12px;font-size:12px;color:inherit;text-decoration:none;opacity:.7}
+  .credito-dev svg{display:block;height:30px;width:auto;flex:none}
+
+  /* carrinho */
+  .barra { position:fixed; left:0; right:0; bottom:0; z-index:20; background:var(--preto); color:#fff; padding:.8rem 1rem; transform:translateY(110%); transition:transform .25s; border-top:3px solid var(--ouro); }
+  .barra.on { transform:none; }
+  .barra .in { max-width:1080px; margin:0 auto; display:flex; align-items:center; gap:1rem; }
+  .barra .t { flex:1; font-size:.85rem; }
+  .barra .t strong { display:block; font:800 1.35rem 'Fraunces',serif; color:var(--ouro); }
+  #mmFlut { display:none; position:fixed; left:8px; right:8px; bottom:88px; z-index:30; max-width:560px; margin:0 auto; background:var(--papel); border:2px solid var(--verm); border-radius:16px; padding:.7rem .9rem; box-shadow:0 8px 28px rgba(0,0,0,.35); }
+  #mmFlut.show { display:block; }
+  #mmFlut .t { display:flex; justify-content:space-between; align-items:center; font-weight:800; }
+  #mmFlut .t button { border:0; background:none; font-size:1.1rem; cursor:pointer; color:var(--texto); }
+  #fTxt { font-size:.9rem; font-weight:600; margin:.2rem 0 .1rem; }
+
+  dialog { border:0; border-radius:18px; width:min(94vw,520px); max-height:92vh; padding:0; background:var(--creme); color:var(--texto); margin:auto; }
+  dialog::backdrop { background:rgba(0,0,0,.6); }
+  .dlg { padding:1.2rem; }
+  .dlg h2 { font-size:2rem; }
+  .fechar { float:right; background:none; border:0; font-size:1.6rem; cursor:pointer; color:var(--texto); }
+  .resumo { background:var(--papel); border-radius:12px; padding:.7rem .9rem; margin:.6rem 0 1rem; font-size:.92rem; }
+  .resumo div { display:flex; justify-content:space-between; gap:1rem; padding:.2rem 0; }
+  .resumo .tot { border-top:2px solid var(--verde); margin-top:.4rem; padding-top:.5rem; font-weight:800; color:var(--verde2); }
+  .resumo .nota { display:block; font-size:.75rem; opacity:.75; margin-top:.4rem; font-weight:600; }
+  label { display:block; font-weight:800; font-size:.85rem; margin-bottom:.2rem; }
+  input, select, textarea { width:100%; padding:.65rem; border:2px solid var(--linha); border-radius:10px; font:inherit; background:#fff; margin-bottom:.7rem; color:var(--texto); }
+  input:focus, select:focus, textarea:focus { outline:none; border-color:var(--verde); }
+  .duas { display:grid; grid-template-columns:1fr 1fr; gap:.6rem; }
+  .aviso { display:none; color:var(--verm); font-weight:800; font-size:.88rem; margin:.2rem 0 .4rem; }
+
+  @media (min-width:800px) {
+    .hero .in { padding:3.6rem 2rem 4.4rem; }
+    .promos { grid-template-columns:1fr 1fr; }
+    .lista { padding:.3rem 1.6rem; }
+    .galeria { grid-template-columns:repeat(4,1fr); }
+    main { padding:0 2rem; }
+  }
+  @media (prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } .barra { transition:none; } }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="foto"></div>
+  <div class="in">
+    <div class="marca"><img src="logo.jpg" alt="Logo da Pizza Prime"><span>Gravatá · PE</span></div>
+    <h1>Quem prova, não troca.</h1>
+    <p class="sub">Monte seu pedido aqui e envie direto pelo WhatsApp. Delivery e retirada.</p>
+    <div class="acoes">
+      <a class="btn" href="#cardapio">Ver cardápio</a>
+      <a class="btn sec" href="https://wa.me/5581982411723" target="_blank" rel="noopener">Chamar no WhatsApp</a>
+      <span id="status"></span>
+    </div>
+  </div>
+  <div class="tri"><i></i><i></i><i></i></div>
+</header>
+
+<div class="promos">
+  <div class="promo"><b>Terça tem borda de graça</b><span>Cheddar ou cream cheese, em todos os sabores no tamanho grande.</span></div>
+  <div class="promo"><b>Quarta tem coquinha de graça</b><span>Nas compras a partir de R$ 100,00.</span></div>
+</div>
+
+<div class="barra-nav">
+  <div class="in">
+    <nav id="menu"></nav>
+    <div class="tam" id="tamSel"><button data-t="0">Pequena</button><button data-t="1" class="on">Grande</button></div>
+  </div>
+</div>
+
+<main id="cardapio">
+  <div class="busca"><input id="busca" type="search" placeholder="Buscar pizza ou ingrediente (ex.: camarão)" aria-label="Buscar no cardápio"></div>
+  <div id="semResultado">Nada encontrado. Tente outra palavra.</div>
+  <div id="itens"></div>
+
+  <section id="fotos">
+    <h2>Nossas pizzas</h2>
+    <div class="galeria"><img src="f1.jpg" alt="Pizza com tomate" loading="lazy"><img src="f2.jpg" alt="Pizza meio a meio" loading="lazy"><img src="f3.jpg" alt="Pizza de dois sabores, uma doce" loading="lazy"><img src="f4.jpg" alt="Pizza doce de morango" loading="lazy"></div>
+  </section>
+
+  <section id="info">
+    <h2>Informações</h2>
+    <div class="info">
+      <div><span>Funcionamento</span><span>Terça a domingo · 18h às 23h59</span></div>
+      <div><span>Pedidos</span><span>Delivery e retirada</span></div>
+      <div><span>Meia a meia</span><span>vale a pizza mais cara</span></div>
+      <div><span>Endereço</span><span>Rua Estevão Câmera, 338</span></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p>Pedidos: <a href="https://wa.me/5581982411723" target="_blank" rel="noopener">(81) 98241-1723</a></p>
+  <p>Instagram: <a href="https://www.instagram.com/pizza.prime1/" target="_blank" rel="noopener">@pizza.prime1</a></p>
+  <small>Alguma restrição alimentar? Avise nas observações do pedido.</small>
+  <div class="credito-dev"><a href="https://wa.me/5528992795614" target="_blank" rel="noopener" aria-label="Site desenvolvido por GriffoVictor"><span>Desenvolvido por</span><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 215 72" role="img" aria-label="GriffoVictor"><title>GriffoVictor</title><style>.gv-i{fill:var(--griffo-tinta,currentColor)}.gv-a{fill:var(--griffo-destaque,#C9922B)}.gv-t1{fill:var(--griffo-tinta,currentColor)}.gv-t2{fill:var(--griffo-tinta,currentColor);fill-opacity:.62}</style><g transform="translate(2,0) scale(0.0346)"><path class="gv-a" d="M853,1341 C852,1339 852,1336 854,1333 C856,1329 856,1328 867,1311 C872,1303 915,1230 923,1216 C924,1215 930,1204 937,1194 L948,1174 L1119,1174 C1277,1174 1555,1174 1566,1174 C1578,1174 1575,1177 1471,1287 L1417,1344 L1135,1344 C882,1344 854,1344 853,1341 Z M1612,1088 C1612,1086 1614,1080 1616,1077 C1639,1044 1642,1011 1625,996 C1599,974 1546,964 1448,964 L1392,964 L1378,953 C1351,932 1305,913 1258,902 C1241,898 1240,897 1240,892 C1240,888 1243,884 1254,876 C1272,860 1397,756 1428,730 C1452,710 1526,648 1558,622 C1567,616 1575,610 1577,610 C1578,610 1586,616 1593,624 C1663,698 1709,781 1722,858 C1740,959 1704,1052 1633,1087 C1616,1096 1612,1096 1612,1088 Z M560,532 C429,519 325,456 251,345 C219,297 184,210 197,210 C198,210 232,223 272,239 C311,255 357,273 375,280 C393,287 438,305 477,320 C580,359 606,370 653,388 C676,397 701,407 709,410 C731,419 730,422 701,441 C666,463 636,487 608,512 C591,528 583,534 580,534 C577,534 568,533 560,532 Z" fill-rule="evenodd"/><path class="gv-i" d="M804,2022 C481,2000 206,1768 129,1451 C100,1331 102,1201 136,1082 C148,1038 167,991 187,949 C194,935 200,922 200,921 C199,920 191,911 181,902 C137,862 105,820 80,771 C69,749 58,722 58,717 C58,713 70,714 102,719 C125,723 127,724 141,725 C148,726 159,727 166,728 C182,731 182,731 214,735 C228,737 254,740 273,743 C292,746 312,748 318,749 C324,750 338,752 348,753 C358,755 376,757 386,758 C396,759 414,761 424,763 C446,766 442,769 465,737 C584,573 759,458 953,417 C1127,380 1322,413 1468,504 C1501,524 1564,572 1564,577 C1564,578 1554,586 1543,595 C1531,603 1522,611 1522,612 C1522,613 1518,616 1514,618 C1504,625 1440,677 1395,716 C1384,725 1369,738 1361,744 C1353,751 1345,758 1343,761 C1341,763 1332,771 1324,778 C1316,784 1305,794 1300,799 C1290,810 1291,810 1271,802 C1146,755 983,750 845,789 C545,874 329,1147 363,1400 C390,1600 554,1775 753,1816 C925,1850 1083,1805 1214,1683 C1254,1646 1274,1622 1400,1463 C1438,1415 1461,1387 1488,1358 C1515,1327 1588,1254 1591,1254 C1596,1254 1594,1320 1587,1372 C1535,1761 1189,2048 804,2022 Z M827,1665 C764,1654 711,1630 662,1588 C577,1518 525,1392 545,1309 C566,1227 620,1141 701,1062 C775,990 859,945 955,924 C997,915 1015,913 1067,913 C1160,913 1223,926 1327,966 C1354,976 1347,979 1292,978 C1098,976 956,1046 849,1197 C814,1246 773,1319 752,1369 C701,1490 713,1541 795,1562 C844,1574 948,1576 1092,1565 C1113,1563 1131,1563 1132,1563 C1135,1565 1130,1570 1110,1586 C1060,1626 1012,1649 953,1661 C921,1668 855,1670 827,1665 Z M388,720 C313,708 254,684 199,641 C175,621 138,583 120,557 C98,524 70,469 74,465 C75,464 94,467 115,472 C137,477 161,482 169,483 C177,485 185,486 187,487 C189,487 203,490 217,493 C231,496 244,499 245,499 C246,499 251,500 255,501 C261,502 320,514 381,527 C383,528 398,531 413,534 C428,538 447,542 455,543 C524,557 552,564 552,566 C552,567 543,576 533,586 C491,627 457,667 435,700 C427,712 420,722 419,722 C416,724 418,724 388,720 Z M1223,689 C1245,684 1271,670 1285,654 C1288,650 1288,650 1284,648 C1186,589 1159,575 1127,567 C1087,557 1036,560 1004,574 L997,577 L1015,578 C1044,581 1053,586 1092,626 C1133,668 1145,677 1170,685 C1191,692 1204,693 1223,689 Z M739,390 C567,345 455,235 423,80 C418,56 418,56 441,74 C552,162 727,250 909,311 C965,330 968,331 959,333 C922,342 855,363 806,382 C767,398 768,398 739,390 Z" fill-rule="evenodd"/></g><path class="gv-t1" d="M92.5 33.2C97.6 33.2 101.3 30.0 101.3 24.6V22.1H92.8V25.3H97.2C97.1 27.9 95.4 29.5 92.5 29.5C89.2 29.5 87.1 27.1 87.1 22.8C87.1 18.4 89.3 16.0 92.4 16.0C94.7 16.0 96.2 17.2 96.8 19.1H101.1C100.5 15.1 97.0 12.3 92.4 12.3C87.0 12.3 82.9 16.2 82.9 22.8C82.9 29.2 86.8 33.2 92.5 33.2Z M108.4 33.0H112.5V25.7H115.8L119.7 33.0H124.3L120.0 25.0C122.3 24.0 123.6 22.0 123.6 19.2C123.6 15.2 121.0 12.6 116.3 12.6H108.4ZM112.5 22.3V16.0H115.5C118.1 16.0 119.3 17.2 119.3 19.2C119.3 21.2 118.1 22.3 115.6 22.3Z M134.9 12.6H130.7V33.0H134.9Z M142.5 33.0H146.6V25.1H155.0V21.7H146.6V16.0H155.9V12.6H142.5Z M162.8 33.0H167.0V25.1H175.3V21.7H167.0V16.0H176.2V12.6H162.8Z M192.1 33.2C197.5 33.2 201.6 29.4 201.6 22.8C201.6 16.1 197.5 12.3 192.1 12.3C186.7 12.3 182.6 16.1 182.6 22.8C182.6 29.4 186.7 33.2 192.1 33.2ZM192.1 29.5C189.0 29.5 186.9 27.1 186.9 22.8C186.9 18.4 189.0 16.0 192.1 16.0C195.3 16.0 197.4 18.4 197.4 22.8C197.4 27.1 195.3 29.5 192.1 29.5Z"/><path class="gv-t2" d="M89.9 63.0H92.2L99.7 42.6H97.6L92.9 55.9C92.4 57.2 91.8 58.9 91.1 61.4C90.3 59.0 89.7 57.2 89.3 55.9L84.4 42.6H82.4Z M109.0 42.6H107.1V63.0H109.0Z M126.3 63.2C130.6 63.2 133.7 60.3 134.3 56.6H132.4C131.8 59.3 129.4 61.4 126.3 61.4C122.4 61.4 119.3 58.4 119.3 52.8C119.3 47.2 122.4 44.1 126.3 44.1C129.4 44.1 131.8 46.2 132.4 49.0H134.3C133.7 45.2 130.6 42.3 126.3 42.3C121.1 42.3 117.4 46.4 117.4 52.8C117.4 59.2 121.1 63.2 126.3 63.2Z M141.4 44.3H147.9V63.0H149.8V44.3H156.3V42.6H141.4Z M172.3 63.2C177.5 63.2 181.1 59.1 181.1 52.8C181.1 46.4 177.5 42.3 172.3 42.3C167.1 42.3 163.5 46.4 163.5 52.8C163.5 59.1 167.1 63.2 172.3 63.2ZM172.3 61.4C168.3 61.4 165.3 58.2 165.3 52.8C165.3 47.3 168.3 44.1 172.3 44.1C176.3 44.1 179.2 47.3 179.2 52.8C179.2 58.2 176.3 61.4 172.3 61.4Z M189.5 63.0H191.5V54.8H196.2C196.4 54.8 196.7 54.7 196.9 54.7L201.3 63.0H203.6L198.9 54.4C201.4 53.5 202.7 51.4 202.7 48.7C202.7 45.1 200.5 42.6 196.2 42.6H189.5ZM191.5 53.0V44.3H196.1C199.3 44.3 200.8 46.1 200.8 48.7C200.8 51.3 199.3 53.0 196.1 53.0Z"/></svg></a></div>
+</footer>
+
+<div id="mmFlut">
+  <div class="t"><span>Meia a meia</span><button type="button" id="fLimpa" aria-label="Cancelar">✕</button></div>
+  <div id="fTxt"></div>
+  <button class="btn" id="fAdd" type="button" style="width:100%;margin-top:.3rem"></button>
+</div>
+
+<div class="barra" id="barra">
+  <div class="in">
+    <div class="t"><span id="qtdTotal">0 itens</span><strong id="subtotal">R$ 0,00</strong></div>
+    <button class="btn" id="abrir">Ver pedido</button>
+  </div>
+</div>
+
+<dialog id="dlg">
+  <div class="dlg">
+    <button class="fechar" id="fechar" aria-label="Fechar">×</button>
+    <h2>Seu pedido</h2>
+    <div class="resumo" id="resumo"></div>
+
+    <label for="nome">Seu nome</label>
+    <input id="nome" autocomplete="name">
+
+    <label for="tipo">Como você quer receber?</label>
+    <select id="tipo"><option value="entrega">Entrega</option><option value="retirada">Retirada no local</option></select>
+
+    <div id="blocoEntrega">
+      <label for="end">Endereço (rua, número, bairro, referência)</label>
+      <input id="end" autocomplete="street-address">
+    </div>
+
+    <div class="duas">
+      <div>
+        <label for="pag">Pagamento</label>
+        <select id="pag"><option>Pix</option><option>Dinheiro</option><option>Cartão</option></select>
+      </div>
+      <div id="blocoTroco">
+        <label for="troco">Troco para</label>
+        <input id="troco" inputmode="decimal" placeholder="Opcional">
+      </div>
+    </div>
+
+    <label for="obs">Observações (sabores do combo, borda, tirar ingrediente…)</label>
+    <textarea id="obs" rows="2"></textarea>
+
+    <p class="aviso" id="avisoFechada">Estamos fechados agora (atendemos de terça a domingo, das 18h às 23h59). Você pode enviar o pedido, mas ele só será visto no horário de atendimento.</p>
+    <button class="btn zap" id="enviar" disabled>Enviar pedido no WhatsApp</button>
+  </div>
+</dialog>
+
+<script>
+  const WHATSAPP = "5581982411723";
+  const HORARIO = ["18:00","23:59"];
+  const DIAS = [2,3,4,5,6,0]; // terça a domingo
+  const TAM = ["Pequena","Grande"];
+  const DATA = {"pizzas": [{"id": "classicas", "nome": "Clássicas", "itens": [["Marguerita", "Mussarela, manjericão, tomate, orégano e azeitona.", 26, 40], ["Mussarela", "Mussarela, tomate, orégano e azeitona.", 26, 40], ["Três Queijos", "Mussarela, cheddar e catupiry (requeijão).", 26, 40], ["Quatro Queijos", "Mussarela, catupiry (requeijão), cheddar e parmesão.", 26, 40], ["Bacon", "Mussarela, bacon, orégano e azeitona.", 26, 40], ["American Bacon", "Mussarela, bacon, milho, orégano e azeitona.", 26, 40], ["Calabresa", "Mussarela, calabresa, cebola, orégano e azeitona.", 26, 40], ["Calabresa com Bacon", "Mussarela, calabresa, bacon, cebola, orégano e azeitona.", 26, 40], ["Baiana", "Mussarela, calabresa triturada, ovo, tomate, pimenta, cebola, orégano e azeitona.", 26, 40], ["Portuguesa", "Mussarela, presunto, ovo, tomate, pimentão, milho, cebola, azeitona e orégano.", 26, 40], ["Bauru", "Mussarela, presunto, tomate, orégano e azeitona.", 26, 40], ["Frango", "Mussarela, frango, orégano e azeitona.", 26, 40], ["Frango Catupiry", "Mussarela, frango, catupiry (requeijão), orégano e azeitona.", 27, 40], ["Frango com Bacon", "Mussarela, frango, bacon, orégano e azeitona.", 26, 40], ["Frango com Cheddar", "Mussarela, frango, cheddar (requeijão), orégano e azeitona.", 26, 40]]}, {"id": "especiais", "nome": "Especiais", "itens": [["Tradicional Prime", "Mussarela, presunto, calabresa, cheddar, catupiry (original), tomate, orégano e azeitona.", 32, 48], ["Nordestina", "Mussarela, charque, bacon e cebola, orégano e azeitonas.", 33, 50], ["Nordestina Prime", "Mussarela, charque, catupiry (original), bacon e cebola.", 35, 55], ["Nordestina Cheese", "Mussarela, charque, cream cheese, bacon e cebola.", 35, 58], ["Serra do Maroto", "Mussarela, queijo coalho, charque, pimentão, pimenta biquinho, bacon e cebola.", 33, 50], ["Frango Especial", "Mussarela, frango, catupiry (original).", 33, 50], ["Philadelphia", "Mussarela, frango, bacon, cream cheese e milho.", 35, 55], ["Frango Cheese", "Mussarela, frango, cream cheese (original).", 35, 55], ["Coxinha", "Mussarela, frango, catupiry (original) e mini coxinha.", 33, 50], ["Peperoni", "Mussarela, peperoni, orégano e azeitona.", 32, 50], ["Lombo", "Mussarela, lombo, orégano e azeitona.", 30, 48], ["Lombo Prime", "Mussarela, lombo, catupiry (original), orégano e azeitona.", 33, 50], ["Lombo Cheese", "Mussarela, lombo, cream cheese, orégano e azeitona.", 35, 55], ["Cheese Prime", "Mussarela, catupiry (original), cream cheese, parmesão, orégano e azeitona.", 35, 55], ["Cupim BBQ", "Mussarela, cupim, molho BBQ, cebola, orégano e azeitona.", 37, 60], ["Queijo do Reino", "Queijo do reino, orégano e azeitona.", 38, 60], ["Calabresa Prime", "Mussarela, calabresa, catupiry (original), orégano e azeitona.", 33, 50], ["Calabresa Cheese", "Mussarela, calabresa, cream cheese, orégano e azeitona.", 35, 55]]}, {"id": "camarao", "nome": "Camarão", "itens": [["Camarão", "Mussarela, camarão, orégano e azeitona.", 37, 60], ["Camarão Especial", "Mussarela, camarão, catupiry (original), orégano e azeitona.", 38, 65], ["Camarão Cheese", "Mussarela, camarão, cream cheese, orégano e azeitona.", 40, 70], ["Camarão do Reino", "Mussarela, camarão, queijo do reino, orégano e azeitona.", 40, 70]]}, {"id": "doces", "nome": "Doces", "itens": [["Brigadeiro", "Chocolate preto e granulado.", 28, 40], ["Dois Amores", "Ninho e chocolate preto.", 28, 40], ["Chocolate com Uva", "Chocolate e uva.", 30, 42], ["Ninho com Nutella", "Creme de ninho e creme de avelã.", 30, 42], ["M&M", "Chocolate preto e M&M original.", 35, 50], ["Ninho", "Creme de ninho.", 28, 40], ["Creme de Avelã", "Creme de avelã.", 30, 42], ["Sensação", "Chocolate e morango.", 36, 55], ["Sensação Prime", "Creme de avelã e morango.", 37, 56], ["Paçoca", "Chocolate preto e paçoca.", 28, 40], ["Fondue", "Ninho, morango, uva e chocolate preto.", 36, 55]]}], "fixos": [{"id": "combos", "nome": "Combos", "sub": "Válido de segunda a quinta. Informe os sabores nas observações do pedido.", "itens": [["Combo Prime", "1 pizza G tradicional + 1 refrigerante 1L.", 45.99], ["Combo Prêmio", "1 pizza G especial + 1 pizza P brigadeiro + 1 refrigerante 1L.", 75.99]]}, {"id": "bordas", "nome": "Bordas", "sub": "Borda recheada", "itens": [["Borda de requeijão ou cheddar", "", 7], ["Borda especial", "Cream cheese, catupiry, brigadeiro, ninho, creme de avelã ou bem casado. Informe qual nas observações.", 12]]}, {"id": "bebidas", "nome": "Bebidas", "sub": "", "itens": [["Coca-Cola 1L", "", 11.5], ["Guaraná 1L", "", 10], ["Rochedo Tutt 1L", "", 7], ["Coca-Cola 2L", "", 16], ["Coca-Cola lata", "", 6.5], ["Guaraná lata", "", 6], ["Energético Monster", "", 15], ["Heineken", "", 14], ["Budweiser", "", 12], ["Água com gás 500ml", "", 4.5], ["Água mineral 500ml", "", 3]]}]};
+
+  const brl = v => v.toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+  const $ = s => document.querySelector(s);
+  const norm = s => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
+  const esc = s => s.replace(/&/g,"&amp;").replace(/"/g,"&quot;");
+  let t = 1;                 // tamanho ativo: 0 pequena, 1 grande
+  const qtd = {};            // id -> quantidade
+  const linhas = {};         // id -> {nome, tam, preco}
+  const mm = { a:null, b:null };
+  const PIZ = {};            // nome -> [pequena, grande]
+  DATA.pizzas.forEach(c => c.itens.forEach(i => PIZ[i[0]] = [i[2], i[3]]));
+
+  function qctl(id) {
+    const q = qtd[id]||0;
+    return `<div class="qtd ${q?"on":""}" id="q-${id}"><button class="menos" data-id="${id}" data-d="-1" aria-label="Remover">−</button><b>${q}</b><button data-id="${id}" data-d="1" aria-label="Adicionar mais">+</button></div>
+            <button class="add ${q?"off":""}" data-id="${id}" data-d="1">Adicionar</button>`;
+  }
+
+  function render() {
+    let h = "";
+    DATA.pizzas.forEach(c => {
+      h += `<section id="${c.id}"><h2>${c.nome} <small>${TAM[t]}</small></h2><div class="lista">`;
+      c.itens.forEach(([nome,desc,p,g]) => {
+        const preco = t ? g : p, id = `p|${c.id}|${nome}|${t}`;
+        linhas[id] = { nome, tam:TAM[t], preco };
+        h += `<div class="linha" data-busca="${esc(norm(c.nome+" "+nome+" "+desc))}">
+          <h3>${nome}</h3><p>${desc}</p>
+          <div class="dir"><div class="preco">${brl(preco)}</div>${qctl(id)}
+          <button class="mmbtn ${nome===mm.a||nome===mm.b?"on":""}" data-s="${esc(nome)}">${nome===mm.a||nome===mm.b?"✓ Metade":"½ Meia a meia"}</button></div></div>`;
+      });
+      h += `</div></section>`;
+    });
+    DATA.fixos.forEach(c => {
+      h += `<section id="${c.id}"><h2>${c.nome}</h2>${c.sub?`<p style="font-size:.9rem;opacity:.75;margin-top:.2rem">${c.sub}</p>`:""}<div class="lista">`;
+      c.itens.forEach(([nome,desc,preco],i) => {
+        const id = `x|${c.id}|${i}`; linhas[id] = { nome, tam:"", preco };
+        h += `<div class="linha" data-busca="${esc(norm(c.nome+" "+nome+" "+desc))}"><h3>${nome}</h3>${desc?`<p>${desc}</p>`:""}
+          <div class="dir"><div class="preco">${brl(preco)}</div>${qctl(id)}</div></div>`;
+      });
+      h += `</div></section>`;
+    });
+    $("#itens").innerHTML = h;
+    $("#menu").innerHTML = [...DATA.pizzas,...DATA.fixos].map(c => `<a href="#${c.id}" data-n="${c.id}">${c.nome}</a>`).join("");
+    document.querySelectorAll("#tamSel button").forEach(b => b.classList.toggle("on", Number(b.dataset.t)===t));
+    filtra();
+  }
+
+  /* meia a meia */
+  function mmCalc() {
+    if (!mm.a || !mm.b) return null;
+    return { id:`mm|${t}|${mm.a}|${mm.b}`, nome:`Meia a meia: ${mm.a} + ${mm.b}`, tam:TAM[t], preco:Math.max(PIZ[mm.a][t], PIZ[mm.b][t]) };
+  }
+  function mmUI() {
+    const c = mmCalc(), fl = $("#mmFlut");
+    fl.classList.toggle("show", !!(mm.a||mm.b));
+    $("#fTxt").textContent = c ? `${mm.a} + ${mm.b} · ${TAM[t]} · ${brl(c.preco)}` : (mm.a ? `${mm.a} + … toque em "½ Meia a meia" na outra metade` : "");
+    $("#fAdd").disabled = !c; $("#fAdd").style.opacity = c ? 1 : .5;
+    $("#fAdd").textContent = c ? `Adicionar · ${brl(c.preco)}` : "Escolha a 2ª metade";
+    document.querySelectorAll(".mmbtn").forEach(b => { const on = b.dataset.s===mm.a || b.dataset.s===mm.b; b.classList.toggle("on", on); b.textContent = on ? "✓ Metade" : "½ Meia a meia"; });
+  }
+  function mmPick(n) {
+    if (n===mm.a) { mm.a = mm.b; mm.b = null; }
+    else if (n===mm.b) mm.b = null;
+    else if (!mm.a) mm.a = n;
+    else if (!mm.b) mm.b = n;
+    else { mm.a = mm.b; mm.b = n; }
+    mmUI();
+  }
+  $("#fLimpa").onclick = () => { mm.a = mm.b = null; mmUI(); };
+  $("#fAdd").onclick = () => {
+    const c = mmCalc(); if (!c) return;
+    linhas[c.id] = { nome:c.nome, tam:c.tam, preco:c.preco };
+    qtd[c.id] = (qtd[c.id]||0) + 1; mm.a = mm.b = null; mmUI(); atualizar();
+  };
+
+  /* tamanho, busca, navegação */
+  $("#tamSel").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; t = Number(b.dataset.t); render(); mmUI(); });
+  function filtra() {
+    const q = norm($("#busca").value.trim()); let achou = 0;
+    document.querySelectorAll(".linha").forEach(l => { const ok = !q || l.dataset.busca.includes(q); l.style.display = ok ? "" : "none"; if (ok) achou++; });
+    document.querySelectorAll("#itens section").forEach(s => { s.style.display = [...s.querySelectorAll(".linha")].some(l => l.style.display !== "none") ? "" : "none"; });
+    $("#semResultado").style.display = achou ? "none" : "block";
+  }
+  $("#busca").addEventListener("input", filtra);
+  const obs = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) document.querySelectorAll("#menu a").forEach(a => a.classList.toggle("on", a.dataset.n===e.target.id)); }), { rootMargin:"-30% 0px -65% 0px" });
+  function observa() { document.querySelectorAll("#itens section").forEach(s => obs.observe(s)); }
+
+  /* carrinho */
+  document.addEventListener("click", e => {
+    const m = e.target.closest(".mmbtn"); if (m) { mmPick(m.dataset.s); return; }
+    const b = e.target.closest("[data-id]"); if (!b) return;
+    const id = b.dataset.id;
+    qtd[id] = Math.max(0, (qtd[id]||0) + Number(b.dataset.d));
+    if (!qtd[id]) delete qtd[id];
+    atualizar();
+  });
+  const lista = () => Object.keys(qtd).map(id => ({ ...linhas[id], q:qtd[id] }));
+  const subtotal = () => lista().reduce((s,i) => s + i.preco*i.q, 0);
+  const rotulo = i => i.nome + (i.tam ? " (" + i.tam + ")" : "");
+  function atualizar() {
+    Object.keys(qtd).concat([...document.querySelectorAll(".qtd")].map(x => x.id.slice(2))).forEach(id => {
+      const el = document.getElementById("q-"+id); if (!el) return;
+      const q = qtd[id]||0; el.classList.toggle("on", q>0); el.querySelector("b").textContent = q;
+      const add = el.nextElementSibling; if (add) add.classList.toggle("off", q>0);
+    });
+    const n = lista().reduce((s,i) => s+i.q, 0);
+    $("#qtdTotal").textContent = n + (n===1 ? " item" : " itens");
+    $("#subtotal").textContent = brl(subtotal());
+    $("#barra").classList.toggle("on", n>0);
+    if ($("#dlg").open) resumo();
+  }
+  function resumo() {
+    const l = lista();
+    $("#resumo").innerHTML = l.map(i => `<div><span>${i.q}× ${rotulo(i)}</span><span>${brl(i.preco*i.q)}</span></div>`).join("")
+      + `<div class="tot"><span>Total dos itens</span><span>${brl(subtotal())}</span></div>`
+      + ($("#tipo").value==="entrega" ? `<span class="nota">A taxa de entrega é combinada pelo WhatsApp.</span>` : "");
+    valida();
+  }
+  function valida() {
+    const ent = $("#tipo").value==="entrega";
+    $("#blocoEntrega").style.display = ent ? "" : "none";
+    $("#blocoTroco").style.display = $("#pag").value==="Dinheiro" ? "" : "none";
+    $("#enviar").disabled = !(lista().length && $("#nome").value.trim() && (!ent || $("#end").value.trim()));
+  }
+  ["nome","end","tipo","pag"].forEach(i => { $("#"+i).addEventListener("input", resumo); $("#"+i).addEventListener("change", resumo); });
+  $("#abrir").onclick = () => { $("#avisoFechada").style.display = aberto() ? "none" : "block"; $("#dlg").showModal(); resumo(); };
+  $("#fechar").onclick = () => $("#dlg").close();
+  $("#enviar").onclick = () => {
+    const ent = $("#tipo").value==="entrega";
+    let m = `*Pedido — Pizza Prime*\n\n`;
+    m += lista().map(i => `${i.q}× ${rotulo(i)} — ${brl(i.preco*i.q)}`).join("\n");
+    m += `\n\n*Total dos itens:* ${brl(subtotal())}\n\n*Nome:* ${$("#nome").value.trim()}\n`;
+    m += ent ? `*Entrega em:* ${$("#end").value.trim()}\n(taxa de entrega a combinar)\n` : `*Retirada no local*\n`;
+    m += `*Pagamento:* ${$("#pag").value}`;
+    if ($("#pag").value==="Dinheiro" && $("#troco").value.trim()) m += ` (troco para ${$("#troco").value.trim()})`;
+    if ($("#obs").value.trim()) m += `\n*Obs:* ${$("#obs").value.trim()}`;
+    window.open("https://wa.me/"+WHATSAPP+"?text="+encodeURIComponent(m), "_blank");
+  };
+
+  /* aberto/fechado */
+  function aberto() {
+    const d = new Date(); if (!DIAS.includes(d.getDay())) return false; const mi = d.getHours()*60 + d.getMinutes();
+    const [a,b] = HORARIO.map(h => { const [x,y] = h.split(":").map(Number); return x*60+y; });
+    return mi >= a && mi <= b;
+  }
+  function status() { const s = $("#status"), ab = aberto(); s.className = ab ? "aberto" : ""; s.innerHTML = `<i></i>${ab ? "Aberto agora" : "Fechado agora"}`; }
+  status(); setInterval(status, 60000);
+
+  render(); observa(); mmUI(); atualizar();
+</script>
+</body>
+</html>
