@@ -21,7 +21,7 @@
   .hero { position:relative; background:var(--preto); color:#fff; overflow:hidden; }
   .hero .foto { position:absolute; inset:0; background:url(hero.jpg) center 40%/cover; opacity:.42; }
   .hero .foto::after { content:""; position:absolute; inset:0; background:linear-gradient(90deg,rgba(15,14,13,.92) 0%,rgba(15,14,13,.55) 60%,rgba(15,14,13,.25) 100%); }
-  .hero .in { position:relative; max-width:1080px; margin:0 auto; padding:2rem 1.2rem 2.6rem; display:grid; gap:1.4rem; }
+  .hero .in { position:relative; max-width:1180px; margin:0 auto; padding:2rem 1.2rem 2.6rem; display:grid; gap:1.4rem; }
   .marca { display:flex; align-items:center; gap:.8rem; }
   .marca img { width:64px; height:64px; border-radius:14px; border:2px solid rgba(255,255,255,.25); }
   .marca span { font-weight:700; font-size:.9rem; letter-spacing:.02em; opacity:.9; }
@@ -37,15 +37,16 @@
   #status.aberto i { background:#3ddc84; }
 
   /* promoções */
-  .promos { max-width:1080px; margin:-1.4rem auto 0; padding:0 1rem; display:grid; gap:.7rem; position:relative; z-index:2; }
-  .promo { background:var(--papel); border-radius:16px; padding:.9rem 1.1rem; box-shadow:0 8px 24px -10px rgba(0,0,0,.45); border-left:6px solid var(--verde); display:flex; flex-direction:column; gap:.1rem; }
+  .promos { max-width:1180px; margin:-1.4rem auto 0; padding:0 1rem .4rem; display:flex; gap:.7rem; overflow-x:auto; scroll-snap-type:x mandatory; scrollbar-width:none; position:relative; z-index:2; }
+  .promos::-webkit-scrollbar { display:none; }
+  .promo { flex:0 0 82%; scroll-snap-align:start; background:var(--papel); border-radius:16px; padding:.9rem 1.1rem; box-shadow:0 8px 24px -10px rgba(0,0,0,.45); border-left:6px solid var(--verde); display:flex; flex-direction:column; gap:.1rem; }
   .promo:nth-child(2) { border-left-color:var(--verm); }
   .promo b { font-family:'Fraunces',serif; font-size:1.2rem; }
   .promo span { font-size:.9rem; opacity:.85; }
 
   /* barra de navegação */
   .barra-nav { position:sticky; top:0; z-index:15; background:var(--preto); color:#fff; box-shadow:0 4px 14px rgba(0,0,0,.35); }
-  .barra-nav .in { max-width:1080px; margin:0 auto; padding:.55rem .8rem; display:flex; align-items:center; gap:.6rem; }
+  .barra-nav .in { max-width:1180px; margin:0 auto; padding:.55rem .8rem; display:flex; align-items:center; gap:.6rem; }
   nav { display:flex; gap:.4rem; overflow-x:auto; scrollbar-width:none; flex:1; }
   nav::-webkit-scrollbar { display:none; }
   nav a { flex:none; color:#fff; text-decoration:none; font-weight:700; font-size:.85rem; padding:.45rem .9rem; border-radius:999px; background:rgba(255,255,255,.1); }
@@ -55,7 +56,9 @@
   .tam button.on { background:var(--verde); }
 
   /* cardápio */
-  main { max-width:1080px; margin:0 auto; padding:0 1rem; }
+  main { max-width:1180px; margin:0 auto; padding:0 1rem; }
+  .layout { display:block; }
+  #lateral { display:none; }
   .busca { margin:1.6rem 0 .4rem; }
   .busca input { width:100%; padding:.85rem 1.1rem; border:2px solid var(--linha); border-radius:12px; font:inherit; background:var(--papel); color:var(--texto); }
   .busca input:focus { outline:none; border-color:var(--verde); }
@@ -63,21 +66,21 @@
   section h2 { font-size:2.1rem; display:flex; align-items:baseline; gap:.7rem; flex-wrap:wrap; }
   section h2 small { font:600 .9rem 'Figtree',sans-serif; opacity:.7; }
   .lista { margin-top:.6rem; background:var(--papel); border-radius:16px; padding:.2rem 1.1rem; box-shadow:0 1px 0 var(--linha); }
-  .lista .linha { padding:.85rem 0; border-bottom:1px solid var(--linha); display:grid; grid-template-columns:1fr auto; gap:.2rem .9rem; align-items:start; }
-  .lista .linha:last-child { border-bottom:0; }
-  .linha h3 { font-size:1.18rem; }
-  .linha p { grid-column:1; font-size:.86rem; opacity:.78; max-width:56ch; }
-  .linha .dir { grid-column:2; grid-row:1 / span 2; display:flex; flex-direction:column; align-items:flex-end; gap:.45rem; }
+  .lista .linha { padding:.9rem 0; border-bottom:1px solid var(--linha); display:flex; flex-direction:column; gap:.35rem; }
+  .linha .topo { display:flex; justify-content:space-between; align-items:baseline; gap:.8rem; }
+  .linha h3 { font-size:1.15rem; }
+  .linha p { font-size:.85rem; opacity:.78; max-width:60ch; }
+  .linha .acoes2 { display:flex; align-items:center; gap:.5rem; flex-wrap:wrap; margin-top:.1rem; }
   .preco { font:800 1.1rem 'Fraunces',serif; color:var(--verde2); white-space:nowrap; }
   .preco s { display:block; font:500 .72rem 'Figtree',sans-serif; color:var(--texto); opacity:.55; text-align:right; }
-  .add { border:0; border-radius:999px; background:var(--verde); color:#fff; font:800 .85rem 'Figtree',sans-serif; padding:.5rem 1rem; cursor:pointer; }
+  .add { border:0; min-height:36px; border-radius:999px; background:var(--verde); color:#fff; font:800 .85rem 'Figtree',sans-serif; padding:.5rem 1rem; cursor:pointer; }
   .qtd { display:none; align-items:center; gap:.5rem; }
   .qtd.on { display:flex; }
   .qtd button { width:34px; height:34px; border-radius:50%; border:0; font-size:1.25rem; font-weight:800; cursor:pointer; background:var(--verde); color:#fff; }
   .qtd button.menos { background:#e6ddc3; color:var(--texto); }
   .qtd b { min-width:1.2rem; text-align:center; }
   .qtd.on + .add, .add.off { display:none; }
-  .mmbtn { border:1.5px solid var(--verm); background:none; color:var(--verm); font:700 .75rem 'Figtree',sans-serif; padding:.28rem .7rem; border-radius:999px; cursor:pointer; }
+  .mmbtn { border:1.5px solid var(--verm); background:none; color:var(--verm); font:700 .78rem 'Figtree',sans-serif; padding:.5rem .85rem; min-height:36px; border-radius:999px; cursor:pointer; }
   .mmbtn.on { background:var(--verm); color:#fff; }
   #semResultado { display:none; text-align:center; padding:2rem 1rem; font-weight:700; }
 
@@ -121,12 +124,30 @@
   .duas { display:grid; grid-template-columns:1fr 1fr; gap:.6rem; }
   .aviso { display:none; color:var(--verm); font-weight:800; font-size:.88rem; margin:.2rem 0 .4rem; }
 
+  .cart { background:var(--papel); border-radius:16px; padding:1rem 1.1rem; box-shadow:0 10px 30px -12px rgba(0,0,0,.35); border-top:5px solid var(--verde); }
+  .cart h3 { font-size:1.5rem; margin-bottom:.5rem; }
+  .cart .vazio { font-size:.9rem; opacity:.7; padding:.3rem 0 .8rem; }
+  .cart .it { display:grid; grid-template-columns:1fr auto; gap:.1rem .6rem; padding:.55rem 0; border-bottom:1px solid var(--linha); font-size:.88rem; font-weight:600; }
+  .cart .it .v { font-weight:800; color:var(--verde2); }
+  .cart .it .c { grid-column:1 / span 2; display:flex; align-items:center; gap:.5rem; }
+  .cart .it .c button { width:28px; height:28px; border-radius:50%; border:0; background:var(--verde); color:#fff; font-weight:800; cursor:pointer; }
+  .cart .it .c button.menos { background:#e6ddc3; color:var(--texto); }
+  .cart .tot { display:flex; justify-content:space-between; font:800 1.2rem 'Fraunces',serif; margin:.8rem 0; color:var(--verde2); }
   @media (min-width:800px) {
-    .hero .in { padding:3.6rem 2rem 4.4rem; }
-    .promos { grid-template-columns:1fr 1fr; }
-    .lista { padding:.3rem 1.6rem; }
+    .hero .in { padding:3rem 2rem 4rem; }
+    .promos { overflow:visible; padding:0 2rem; }
+    .promo { flex:1; }
     .galeria { grid-template-columns:repeat(4,1fr); }
     main { padding:0 2rem; }
+    .lista { padding:.3rem 1.6rem; }
+  }
+  @media (min-width:1000px) {
+    .layout { display:grid; grid-template-columns:minmax(0,1fr) 340px; gap:2rem; align-items:start; }
+    #lateral { display:block; position:sticky; top:84px; margin-top:1.6rem; }
+    .lista { display:grid; grid-template-columns:1fr 1fr; column-gap:2.2rem; }
+    .barra { display:none; }
+    #mmFlut { left:24px; right:auto; bottom:24px; width:420px; margin:0; }
+    .barra-nav .in { padding:.65rem 2rem; }
   }
   @media (prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } .barra { transition:none; } }
 </style>
@@ -160,7 +181,7 @@
   </div>
 </div>
 
-<main id="cardapio">
+<main><div class="layout"><div class="col" id="cardapio">
   <div class="busca"><input id="busca" type="search" placeholder="Buscar pizza ou ingrediente (ex.: camarão)" aria-label="Buscar no cardápio"></div>
   <div id="semResultado">Nada encontrado. Tente outra palavra.</div>
   <div id="itens"></div>
@@ -179,7 +200,9 @@
       <div><span>Endereço</span><span>Rua Estevão Câmera, 338</span></div>
     </div>
   </section>
-</main>
+  </div>
+  <aside id="lateral"><div class="cart"><h3>Seu pedido</h3><div id="lateralLista"></div><div class="tot"><span>Total</span><span id="lateralTotal">R$ 0,00</span></div><button class="btn" id="abrirLat" style="width:100%" disabled>Finalizar pedido</button></div></aside>
+</div></main>
 
 <footer>
   <p>Pedidos: <a href="https://wa.me/5581982411723" target="_blank" rel="noopener">(81) 98241-1723</a></p>
@@ -269,8 +292,8 @@
         const preco = t ? g : p, id = `p|${c.id}|${nome}|${t}`;
         linhas[id] = { nome, tam:TAM[t], preco };
         h += `<div class="linha" data-busca="${esc(norm(c.nome+" "+nome+" "+desc))}">
-          <h3>${nome}</h3><p>${desc}</p>
-          <div class="dir"><div class="preco">${brl(preco)}</div>${qctl(id)}
+          <div class="topo"><h3>${nome}</h3><div class="preco">${brl(preco)}</div></div><p>${desc}</p>
+          <div class="acoes2">${qctl(id)}
           <button class="mmbtn ${nome===mm.a||nome===mm.b?"on":""}" data-s="${esc(nome)}">${nome===mm.a||nome===mm.b?"✓ Metade":"½ Meia a meia"}</button></div></div>`;
       });
       h += `</div></section>`;
@@ -279,8 +302,8 @@
       h += `<section id="${c.id}"><h2>${c.nome}</h2>${c.sub?`<p style="font-size:.9rem;opacity:.75;margin-top:.2rem">${c.sub}</p>`:""}<div class="lista">`;
       c.itens.forEach(([nome,desc,preco],i) => {
         const id = `x|${c.id}|${i}`; linhas[id] = { nome, tam:"", preco };
-        h += `<div class="linha" data-busca="${esc(norm(c.nome+" "+nome+" "+desc))}"><h3>${nome}</h3>${desc?`<p>${desc}</p>`:""}
-          <div class="dir"><div class="preco">${brl(preco)}</div>${qctl(id)}</div></div>`;
+        h += `<div class="linha" data-busca="${esc(norm(c.nome+" "+nome+" "+desc))}"><div class="topo"><h3>${nome}</h3><div class="preco">${brl(preco)}</div></div>${desc?`<p>${desc}</p>`:""}
+          <div class="acoes2">${qctl(id)}</div></div>`;
       });
       h += `</div></section>`;
     });
@@ -352,6 +375,10 @@
     $("#qtdTotal").textContent = n + (n===1 ? " item" : " itens");
     $("#subtotal").textContent = brl(subtotal());
     $("#barra").classList.toggle("on", n>0);
+    const l = lista();
+    $("#lateralLista").innerHTML = l.length ? l.map(i => { const id = Object.keys(qtd).find(k => linhas[k]===i || (linhas[k].nome===i.nome && linhas[k].tam===i.tam && qtd[k]===i.q));
+        return `<div class="it"><span>${rotulo(i)}</span><span class="v">${brl(i.preco*i.q)}</span><div class="c"><button class="menos" data-id="${id}" data-d="-1" aria-label="Remover">−</button><b>${i.q}</b><button data-id="${id}" data-d="1" aria-label="Adicionar">+</button></div></div>`; }).join("") : `<div class="vazio">Seu pedido está vazio. Adicione pizzas, bebidas e o que quiser do cardápio.</div>`;
+    $("#lateralTotal").textContent = brl(subtotal()); $("#abrirLat").disabled = !l.length;
     if ($("#dlg").open) resumo();
   }
   function resumo() {
@@ -369,6 +396,7 @@
   }
   ["nome","end","tipo","pag"].forEach(i => { $("#"+i).addEventListener("input", resumo); $("#"+i).addEventListener("change", resumo); });
   $("#abrir").onclick = () => { $("#avisoFechada").style.display = aberto() ? "none" : "block"; $("#dlg").showModal(); resumo(); };
+  $("#abrirLat").onclick = () => $("#abrir").click();
   $("#fechar").onclick = () => $("#dlg").close();
   $("#enviar").onclick = () => {
     const ent = $("#tipo").value==="entrega";
