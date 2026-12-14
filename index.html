@@ -49,7 +49,7 @@
   .marca { display:flex; align-items:center; gap:.6rem; text-decoration:none; }
   .marca img { width:52px; height:52px; border-radius:50%; border:2px solid var(--ouro); }
   .marca span { display:none; font-size:.82rem; letter-spacing:.02em; opacity:.85; }
-  #status { display:inline-flex; align-items:center; gap:.45rem; padding:.4rem .75rem; border-radius:999px; background:rgba(0,0,0,.55); border:1px solid rgba(255,255,255,.18); font-size:.82rem; font-weight:600; backdrop-filter:blur(6px); }
+  #status { display:inline-flex; align-items:center; gap:.45rem; padding:.4rem .75rem; border-radius:999px; background:rgba(0,0,0,.55); border:1px solid rgba(255,255,255,.18); font-size:.82rem; font-weight:600; }
   #status i { width:9px; height:9px; border-radius:50%; background:#ff6b5e; box-shadow:0 0 0 3px rgba(255,107,94,.25); }
   #status.aberto i { background:#3ddc84; box-shadow:0 0 0 3px rgba(61,220,132,.25); }
   .hero h1 { font-size:clamp(2.7rem,11vw,5.6rem); font-weight:900; letter-spacing:-.02em; margin:2.6rem 0 .7rem; max-width:11ch; }
@@ -75,7 +75,7 @@
   .forno img { flex:0 0 42%; min-width:0; width:42%; aspect-ratio:1; object-fit:cover; border-radius:16px; scroll-snap-align:start; }
 
   /* ---------- barra fixa ---------- */
-  .barra-nav { position:sticky; top:0; z-index:20; background:rgba(15,14,13,.96); backdrop-filter:blur(8px); color:#fff; box-shadow:0 6px 18px rgba(0,0,0,.25); }
+  .barra-nav { position:sticky; top:0; z-index:20; background:#0f0e0d; color:#fff; box-shadow:0 4px 10px rgba(0,0,0,.25); }
   .barra-nav .in { max-width:1180px; margin:0 auto; padding:.65rem 1.1rem .55rem; }
   .busca { position:relative; }
   .busca svg { position:absolute; left:.9rem; top:50%; transform:translateY(-50%); width:18px; height:18px; stroke:#bdb2a2; fill:none; stroke-width:2; }
@@ -85,7 +85,7 @@
   .busca.tem .x { display:block; }
   #chips { display:flex; gap:.4rem; overflow-x:auto; margin:.55rem -1.1rem 0; padding:0 1.1rem; scrollbar-width:none; }
   #chips::-webkit-scrollbar { display:none; }
-  #chips a { flex:0 0 auto; padding:.42rem .85rem; border-radius:999px; font-size:.9rem; font-weight:700; text-decoration:none; color:#e8dfcf; background:#2a2522; transition:background .2s,color .2s; }
+  #chips a { flex:0 0 auto; padding:.42rem .85rem; border-radius:999px; font-size:.9rem; font-weight:700; text-decoration:none; color:#e8dfcf; background:#2a2522; }
   #chips a.on { background:var(--ouro); color:#241608; }
 
   /* ---------- cardápio ---------- */
@@ -151,7 +151,7 @@
   dialog[open] { display:flex; flex-direction:column; animation:sobe .28s cubic-bezier(.2,.9,.3,1); }
   @keyframes sobe { from { transform:translateY(40%); opacity:0; } }
   html:has(dialog[open]) { overflow:hidden; }
-  dialog::backdrop { background:rgba(15,14,13,.6); backdrop-filter:blur(2px); }
+  dialog::backdrop { background:rgba(15,14,13,.65); }
   .fh { flex:0 0 auto; display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:1rem 1.1rem .6rem; }
   .fh h2 { font-size:1.55rem; font-weight:900; }
   .fechar { width:40px; height:40px; border-radius:50%; background:#efe5cf; font-size:1.3rem; flex:0 0 auto; }
@@ -471,7 +471,7 @@
   $("#limpaBusca").onclick = () => { $("#busca").value = ""; filtra(); $("#busca").focus(); };
   const spy = new IntersectionObserver(es => es.forEach(e => {
     if (!e.isIntersecting) return;
-    $$("#chips a").forEach(a => { const on = a.dataset.n===e.target.id; a.classList.toggle("on", on); if (on) { const c = $("#chips"); c.scrollTo({ left:a.offsetLeft - (c.clientWidth - a.offsetWidth)/2, behavior:"smooth" }); } });
+    $$("#chips a").forEach(a => { const on = a.dataset.n===e.target.id; a.classList.toggle("on", on); if (on) { const c = $("#chips"); if (a.offsetLeft < c.scrollLeft || a.offsetLeft + a.offsetWidth > c.scrollLeft + c.clientWidth) c.scrollLeft = a.offsetLeft - 16; } });
   }), { rootMargin:"-35% 0px -60% 0px" });
 
   /* ---------- montar pizza ---------- */
