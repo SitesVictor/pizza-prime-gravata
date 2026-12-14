@@ -160,7 +160,7 @@
 
   /* montar pizza */
   .viz { display:grid; place-items:center; padding:.3rem 0 .6rem; }
-  .viz svg { width:min(220px,58vw); height:auto; overflow:visible; }
+  .viz svg { width:min(250px,64vw); height:auto; overflow:visible; }
   .viz .meia2 { transition:opacity .25s; }
   .viz .aro { transition:stroke .25s, stroke-width .25s; }
   .vizleg { display:flex; justify-content:center; gap:.4rem; flex-wrap:wrap; font-size:.85rem; color:var(--suave); text-align:center; min-height:1.3em; }
@@ -476,31 +476,97 @@
   /* ---------- montar pizza ---------- */
   let st = null;
   function hash(s) { let h = 2166136261; for (const ch of s) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); return h >>> 0; }
-  function pontos(nome, cat, lado) {
-    const [c1,c2] = CORES[cat] || CORES.classicas; let r = hash(nome), s = "";
-    const rnd = () => (r = Math.imul(r ^ (r>>>15), 2246822507) >>> 0) / 4294967296;
-    for (let k=0; k<16; k++) {
-      const a = (lado===0 ? Math.PI/2 : lado===1 ? -Math.PI/2 : 0) + (lado<0 ? rnd()*Math.PI*2 : (rnd()-.5)*Math.PI*.92);
-      const d = 14 + rnd()*58, x = 100 + Math.cos(a)*d, y = 100 + Math.sin(a)*d;
-      s += k%3 ? `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(5+rnd()*4).toFixed(1)}" fill="${c1}" opacity=".9"/>` : `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(2.5+rnd()*2).toFixed(1)}" fill="${c2}"/>`;
+  /* desenho da pizza conforme os ingredientes */
+  function rng(seed) { let r = hash(seed) || 1; return () => (r = Math.imul(r ^ (r>>>15), 2246822507) ^ Math.imul(r ^ (r>>>13), 3266489909), (r >>>= 0) / 4294967296); }
+  function pos(R, lado, rmax) {
+    for (let t=0; t<40; t++) {
+      const a = R()*Math.PI*2, d = Math.sqrt(R())*(rmax||64), x = 100+Math.cos(a)*d, y = 100+Math.sin(a)*d;
+      if (lado===0 && x>95) continue; if (lado===1 && x<105) continue;
+      return [x,y,R()*360];
     }
+    return [100,100,0];
+  }
+  const TOP = [
+    // [palavras, quantidade, desenho(x,y,rot,R)]
+    [["tomate"], 7, (x,y,r) => `<g transform="translate(${x} ${y})"><circle r="9.5" fill="#d8392b"/><circle r="7" fill="#e85a45"/><g fill="#f7c35a"><ellipse cx="-3" cy="-2" rx="1.6" ry="1"/><ellipse cx="3" cy="-1" rx="1.6" ry="1"/><ellipse cx="0" cy="3" rx="1.6" ry="1"/></g></g>`],
+    [["calabresa"], 10, (x,y) => `<g transform="translate(${x} ${y})"><circle r="7.5" fill="#9e2a1c"/><circle r="6" fill="#b8392a"/><circle cx="-2" cy="-2" r="1.1" fill="#f0c7a4"/><circle cx="2.5" cy="1" r="1" fill="#f0c7a4"/><circle cx="-1" cy="3" r=".9" fill="#f0c7a4"/></g>`],
+    [["peperoni"], 13, (x,y) => `<g transform="translate(${x} ${y})"><circle r="6.5" fill="#c0391f"/><circle r="4.6" fill="#d24a2c" opacity=".8"/><circle cx="1.5" cy="-1.5" r=".9" fill="#7d1d10"/></g>`],
+    [["bacon"], 7, (x,y,r) => `<path transform="translate(${x} ${y}) rotate(${r})" d="M-9 0 q3-4 6 0 t6 0 t6 0" stroke="#8c3b28" stroke-width="5" fill="none" stroke-linecap="round"/><path transform="translate(${x} ${y}) rotate(${r})" d="M-9 0 q3-4 6 0 t6 0 t6 0" stroke="#e8a58a" stroke-width="1.6" fill="none" stroke-linecap="round"/>`],
+    [["presunto"], 7, (x,y,r) => `<rect transform="translate(${x} ${y}) rotate(${r})" x="-7" y="-4.5" width="14" height="9" rx="3" fill="#ec9fa0" stroke="#d97f84" stroke-width="1"/>`],
+    [["frango"], 12, (x,y,r) => `<path transform="translate(${x} ${y}) rotate(${r})" d="M-5 -1 q2-4 6-2 q4 1 3 4 q-3 3-7 1 z" fill="#e9cf9e" stroke="#c9a06a" stroke-width=".8"/>`],
+    [["charque","cupim","lombo"], 11, (x,y,r) => `<path transform="translate(${x} ${y}) rotate(${r})" d="M-5 -3 l7 -1 l3 4 l-4 4 l-6 -1 z" fill="#7a3a22" stroke="#5a2716" stroke-width=".8"/>`],
+    [["camarao"], 9, (x,y,r) => `<g transform="translate(${x} ${y}) rotate(${r})"><path d="M-6 2 a6.5 6.5 0 1 1 10 -6" stroke="#f08a5d" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M-6 2 a6.5 6.5 0 1 1 10 -6" stroke="#ffd0b5" stroke-width="1.2" fill="none" stroke-dasharray="1.5 2.5"/></g>`],
+    [["coxinha"], 6, (x,y,r) => `<path transform="translate(${x} ${y}) rotate(${r})" d="M0 -8 q7 8 0 12 q-7 -4 0 -12 z" fill="#d68a32" stroke="#a8641e" stroke-width=".8"/>`],
+    [["ovo"], 4, (x,y) => `<g transform="translate(${x} ${y})"><path d="M-8 0 q0-7 8-7 q9 1 8 7 q-1 7-8 7 q-8 0-8-7z" fill="#fbf6ea"/><circle r="3.6" fill="#f3b31c"/></g>`],
+    [["queijo coalho","queijo do reino"], 10, (x,y,r) => `<rect transform="translate(${x} ${y}) rotate(${r})" x="-3.5" y="-3.5" width="7" height="7" rx="1.2" fill="#f2c94c" stroke="#d9a520" stroke-width=".8"/>`],
+    [["pimentao"], 7, (x,y,r) => `<path transform="translate(${x} ${y}) rotate(${r})" d="M-7 0 q7-5 14 0" stroke="#3f8f3a" stroke-width="2.6" fill="none" stroke-linecap="round"/>`],
+    [["biquinho","pimenta"], 6, (x,y,r) => `<path transform="translate(${x} ${y}) rotate(${r})" d="M0 -4 q4 3 0 8 q-4 -5 0 -8z" fill="#e0321e"/>`],
+    [["cebola"], 6, (x,y,r) => `<path transform="translate(${x} ${y}) rotate(${r})" d="M-6 2 a6 6 0 0 1 12 0" stroke="#efe2f1" stroke-width="2" fill="none"/>`],
+    [["milho"], 18, (x,y) => `<circle cx="${x}" cy="${y}" r="2.1" fill="#f6c623" stroke="#d9a20c" stroke-width=".6"/>`],
+    [["manjericao"], 6, (x,y,r) => `<g transform="translate(${x} ${y}) rotate(${r})"><ellipse rx="6.5" ry="3.4" fill="#2f8a3c"/><path d="M-6 0 h12" stroke="#5db35f" stroke-width=".7"/></g>`],
+    [["azeitona"], 8, (x,y) => `<g transform="translate(${x} ${y})"><circle r="3.6" fill="#1d1a17"/><circle r="1.3" fill="#f3cf7a"/></g>`],
+    [["morango"], 8, (x,y,r) => `<g transform="translate(${x} ${y}) rotate(${r})"><path d="M0 7 q-8-6-6-10 q2-3 6-1 q4-2 6 1 q2 4-6 10z" fill="#e0263a"/><g fill="#ffd9a0"><circle cx="-2" cy="-1" r=".6"/><circle cx="2" cy="0" r=".6"/><circle cx="0" cy="3" r=".6"/></g></g>`],
+    [["uva"], 10, (x,y) => `<g transform="translate(${x} ${y})"><circle r="4.3" fill="#8ec04a"/><circle cx="-1.3" cy="-1.3" r="1.2" fill="#c8e68e"/></g>`],
+    [["m&m"], 26, (x,y,r,R) => `<circle cx="${x}" cy="${y}" r="3.8" fill="${["#e2231a","#f6c623","#1e7fd6","#2f9a3c","#f07d1a","#5a2a17"][Math.floor(R()*6)]}"/>`],
+    [["granulado"], 70, (x,y,r) => `<rect transform="translate(${x} ${y}) rotate(${r})" x="-2.2" y="-.8" width="4.4" height="1.6" rx=".8" fill="#1c0a04"/>`],
+    [["pacoca"], 20, (x,y,r) => `<rect transform="translate(${x} ${y}) rotate(${r})" x="-2.2" y="-1.8" width="4.4" height="3.6" rx="1" fill="#c99a5b"/>`],
+  ];
+  const FIOS = [ // coberturas em fio, por cima
+    [["catupiry","requeijao"], "#fffdf6"], [["cream cheese"], "#fbf7ef"], [["cheddar"], "#f39a1e"], [["bbq"], "#5a1d0e"],
+  ];
+  function base(pz) {
+    const d = norm(pz.desc);
+    if (pz.cat!=="doces") return "queijo";
+    if (d.startsWith("creme de avela") || (d.includes("avela") && !d.includes("chocolate"))) return "avela";
+    if (d.startsWith("creme de ninho") || (d.includes("ninho") && !d.includes("chocolate"))) return "ninho";
+    return "choco";
+  }
+  const BASES = { queijo:["#f6d27a","#f9e3a2","#e9b65a"], choco:["#6e3622","#81432b","#5a2a19"], ninho:["#fbf3e2","#fffaf0","#efe1c4"], avela:["#7a4326","#8d5233","#5e321c"] };
+  function cobertura(pz, lado) {
+    const d = norm(pz.desc), R = rng(pz.nome), b = BASES[base(pz)];
+    let s = "";
+    // manchas do queijo ou do creme
+    for (let k=0; k<14; k++) { const [x,y] = pos(R, lado, 70); s += `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${(6+R()*9).toFixed(1)}" ry="${(4+R()*6).toFixed(1)}" fill="${k%3?b[1]:b[2]}" opacity="${pz.cat==="doces"?.55:.6}"/>`; }
+    if (pz.cat==="doces" && d.includes("ninho") && d.includes("chocolate")) for (let k=0; k<5; k++) { const [x,y] = pos(R, lado, 58); s += `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${(9+R()*6).toFixed(1)}" ry="${(7+R()*4).toFixed(1)}" fill="#fbf3e2"/>`; }
+    if (d.includes("nutella") || (pz.cat==="doces" && d.includes("avela") && base(pz)!=="avela")) for (let k=0; k<4; k++) { const [x,y] = pos(R, lado, 58); s += `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${(8+R()*5).toFixed(1)}" ry="${(6+R()*4).toFixed(1)}" fill="#7a4326"/>`; }
+    TOP.forEach(([pal, n, fn]) => {
+      if (!pal.some(p => d.includes(p))) return;
+      if (pal[0]==="pimenta" && d.includes("biquinho")) return;
+      const q = lado<0 ? n : Math.ceil(n*.55);
+      for (let k=0; k<q; k++) { const [x,y,r] = pos(R, lado, pal[0]==="granulado"||pal[0]==="m&m" ? 70 : 64); s += fn(x.toFixed(1), y.toFixed(1), r.toFixed(0), R); }
+    });
+    if (pz.cat!=="doces" && d.includes("oregano")) for (let k=0; k<(lado<0?40:22); k++) { const [x,y] = pos(R, lado, 72); s += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r=".8" fill="#4c6b2a" opacity=".8"/>`; }
+    FIOS.forEach(([pal, cor]) => {
+      if (!pal.some(p => d.includes(p))) return;
+      for (let k=0; k<(lado<0?3:2); k++) {
+        const [x,y,r] = pos(R, lado, 45);
+        s += `<path transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${r.toFixed(0)})" d="M-18 0 q4.5-7 9 0 t9 0 t9 0 t9 0" stroke="${cor}" stroke-width="3.2" fill="none" stroke-linecap="round" opacity=".95"/>`;
+      }
+    });
+    if (pz.cat==="doces" && d.includes("chocolate") && base(pz)!=="choco") for (let k=0; k<3; k++) { const [x,y,r] = pos(R, lado, 45); s += `<path transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${r.toFixed(0)})" d="M-18 0 q4.5-7 9 0 t9 0 t9 0 t9 0" stroke="#3a170f" stroke-width="2.6" fill="none" stroke-linecap="round"/>`; }
     return s;
   }
   function viz() {
-    const meia = st.modo==="meia" && st.meia, b = BORDAS().find(x => x.id===st.borda);
-    const lado = (pz, i) => `<g clip-path="url(#cl${i})">${pontos(pz.nome, pz.cat, i)}</g>`;
-    const queijo = st.pz.cat==="doces" ? "#5a2f1d" : "#f3cf7a";
-    const queijo2 = meia && st.meia.cat==="doces" ? "#5a2f1d" : (meia ? "#f3cf7a" : queijo);
-    return `<svg viewBox="0 0 200 200" role="img" aria-label="Desenho da sua pizza">
-      <defs><clipPath id="cl0"><rect x="0" y="0" width="100" height="200"/></clipPath><clipPath id="cl1"><rect x="100" y="0" width="100" height="200"/></clipPath><clipPath id="clc"><circle cx="100" cy="100" r="80"/></clipPath></defs>
-      <circle cx="100" cy="100" r="96" fill="#d99a4e"/>
-      <circle class="aro" cx="100" cy="100" r="88" fill="none" stroke="${b && b.id ? "#f6e08a" : "#c98a40"}" stroke-width="${b && b.id ? 14 : 8}"/>
+    const meia = st.modo==="meia" && st.meia, b = BORDAS().find(x => x.id===st.borda), comBorda = b && b.id;
+    const bA = BASES[base(st.pz)][0], bB = meia ? BASES[base(st.meia)][0] : bA;
+    const corte = [0,45,90,135].map(a => `<line x1="100" y1="22" x2="100" y2="178" transform="rotate(${a} 100 100)" stroke="#8a5a2b" stroke-width=".9" opacity=".35"/>`).join("");
+    return `<svg viewBox="0 0 200 200" role="img" aria-label="Desenho da sua pizza: ${esc(st.pz.nome)}${meia?" e "+esc(st.meia.nome):""}">
+      <defs>
+        <radialGradient id="gMassa" cx="45%" cy="40%" r="60%"><stop offset="0" stop-color="#f0b766"/><stop offset=".8" stop-color="#d38a3e"/><stop offset="1" stop-color="#a9652a"/></radialGradient>
+        <radialGradient id="gSombra" cx="50%" cy="55%" r="50%"><stop offset=".75" stop-color="#000" stop-opacity=".28"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+        <clipPath id="clc"><circle cx="100" cy="100" r="${comBorda?76:80}"/></clipPath>
+      </defs>
+      <ellipse cx="100" cy="106" rx="100" ry="98" fill="url(#gSombra)"/>
+      <circle cx="100" cy="100" r="95" fill="url(#gMassa)"/>
+      ${[...Array(18)].map((_,k) => `<circle cx="${(100+Math.cos(k/18*6.283)*90).toFixed(1)}" cy="${(100+Math.sin(k/18*6.283)*90).toFixed(1)}" r="${2+(k%3)}" fill="#b8702f" opacity=".45"/>`).join("")}
+      ${comBorda ? `<circle class="aro" cx="100" cy="100" r="82" fill="none" stroke="${st.bsab && /chocolate|brigadeiro|avel/i.test(st.bsab) ? "#4a2116" : st.bsab==="Cheddar" ? "#f39a1e" : "#fff6dc"}" stroke-width="7" stroke-dasharray="10 4" opacity=".95"/>` : ""}
+      <circle cx="100" cy="100" r="${comBorda?77:81}" fill="#b5321f"/>
       <g clip-path="url(#clc)">
-        <rect x="0" y="0" width="100" height="200" fill="${queijo}"/>
-        <rect x="100" y="0" width="100" height="200" fill="${queijo2}"/>
-        ${meia ? lado(st.pz,0) + lado(st.meia,1) : pontos(st.pz.nome, st.pz.cat, -1)}
+        <rect x="0" y="0" width="100" height="200" fill="${bA}"/><rect x="100" y="0" width="100" height="200" fill="${bB}"/>
+        ${meia ? cobertura(st.pz,0) + cobertura(st.meia,1) : cobertura(st.pz,-1)}
+        ${corte}
       </g>
-      <line class="meia2" x1="100" y1="12" x2="100" y2="188" stroke="#fffaf0" stroke-width="3" stroke-dasharray="6 5" opacity="${st.modo==="meia"?1:0}"/>
+      <line class="meia2" x1="100" y1="18" x2="100" y2="182" stroke="#fffaf0" stroke-width="2.5" stroke-dasharray="5 4" opacity="${st.modo==="meia"?.9:0}"/>
     </svg>`;
   }
   function precoSt() {
