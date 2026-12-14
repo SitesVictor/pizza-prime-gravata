@@ -147,15 +147,16 @@
   .pedido .btn { padding:.75rem 1.15rem; }
 
   /* ---------- folhas (dialog) ---------- */
-  dialog { border:0; padding:0; color:var(--texto); background:var(--papel); width:100%; max-width:100%; max-height:92dvh; margin:auto auto 0; border-radius:24px 24px 0 0; overflow:hidden; }
+  dialog { border:0; padding:0; color:var(--texto); background:var(--papel); width:100%; max-width:100%; max-height:92vh; max-height:92dvh; margin:auto auto 0; border-radius:24px 24px 0 0; overflow:hidden; }
   dialog[open] { display:flex; flex-direction:column; animation:sobe .28s cubic-bezier(.2,.9,.3,1); }
   @keyframes sobe { from { transform:translateY(40%); opacity:0; } }
+  html:has(dialog[open]) { overflow:hidden; }
   dialog::backdrop { background:rgba(15,14,13,.6); backdrop-filter:blur(2px); }
-  .fh { display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:1rem 1.1rem .6rem; }
+  .fh { flex:0 0 auto; display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:1rem 1.1rem .6rem; }
   .fh h2 { font-size:1.55rem; font-weight:900; }
   .fechar { width:40px; height:40px; border-radius:50%; background:#efe5cf; font-size:1.3rem; flex:0 0 auto; }
-  .fb { overflow-y:auto; padding:0 1.1rem 1rem; overscroll-behavior:contain; }
-  .ff { padding:.8rem 1.1rem calc(.9rem + env(safe-area-inset-bottom)); border-top:1px solid var(--linha); background:var(--papel); display:flex; gap:.7rem; align-items:center; }
+  .fb { flex:1 1 auto; min-height:0; overflow-y:auto; -webkit-overflow-scrolling:touch; padding:0 1.1rem 1rem; overscroll-behavior:contain; }
+  .ff { flex:0 0 auto; padding:.8rem 1.1rem calc(.9rem + env(safe-area-inset-bottom)); border-top:1px solid var(--linha); background:var(--papel); display:flex; gap:.7rem; align-items:center; }
   .ff .btn { flex:1; }
 
   /* montar pizza */
@@ -219,7 +220,7 @@
   .tot { display:flex; justify-content:space-between; font-size:1.1rem; font-weight:800; margin-top:1rem; padding-top:.8rem; border-top:2px dashed var(--linha); }
   .tot small { display:block; font-weight:500; font-size:.8rem; color:var(--suave); }
   .aviso { margin-top:.9rem; padding:.75rem .9rem; border-radius:12px; background:#fde8e5; color:var(--verm2); font-size:.9rem; display:none; }
-  .passos { display:flex; gap:.3rem; padding:0 1.1rem .4rem; }
+  .passos { flex:0 0 auto; display:flex; gap:.3rem; padding:0 1.1rem .4rem; }
   .passos i { flex:1; height:4px; border-radius:9px; background:var(--linha); }
   .passos i.on { background:var(--texto); }
 
@@ -233,8 +234,8 @@
     .rows { grid-template-columns:1fr 1fr; }
     .bebidas { grid-template-columns:repeat(4,1fr); }
     .info { grid-template-columns:1fr 1fr; }
-    dialog { max-width:520px; margin:auto; border-radius:24px; max-height:88vh; }
-    dialog#carrinho { margin:0 0 0 auto; height:100dvh; max-height:100dvh; border-radius:24px 0 0 24px; }
+    dialog { max-width:520px; margin:auto; border-radius:24px; max-height:88vh; max-height:88dvh; }
+    dialog#carrinho { margin:0 0 0 auto; height:100vh; height:100dvh; max-height:100vh; max-height:100dvh; border-radius:24px 0 0 24px; }
     #chips { margin:.55rem 0 0; padding:0; }
   }
   @media (prefers-reduced-motion:reduce) { *,*::before,*::after { animation:none !important; transition:none !important; scroll-behavior:auto !important; } }
@@ -470,7 +471,7 @@
   $("#limpaBusca").onclick = () => { $("#busca").value = ""; filtra(); $("#busca").focus(); };
   const spy = new IntersectionObserver(es => es.forEach(e => {
     if (!e.isIntersecting) return;
-    $$("#chips a").forEach(a => { const on = a.dataset.n===e.target.id; a.classList.toggle("on", on); if (on) a.scrollIntoView({ inline:"center", block:"nearest", behavior:"smooth" }); });
+    $$("#chips a").forEach(a => { const on = a.dataset.n===e.target.id; a.classList.toggle("on", on); if (on) { const c = $("#chips"); c.scrollTo({ left:a.offsetLeft - (c.clientWidth - a.offsetWidth)/2, behavior:"smooth" }); } });
   }), { rootMargin:"-35% 0px -60% 0px" });
 
   /* ---------- montar pizza ---------- */
